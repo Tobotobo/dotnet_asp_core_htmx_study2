@@ -1,0 +1,30 @@
+@page
+@model MyApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "Counter";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Counter</h1>
+    </div>
+
+    <div class="card-body">
+        <form id="counter"
+              hx-post="?handler=Increment"
+              hx-target="this"
+              hx-select="#counter"
+              hx-swap="outerHTML">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="count" value="@Model.Count">
+
+            <p>Current count: @Model.Count</p>
+
+            <button type="submit" class="btn btn-primary">
+                Click me
+            </button>
+        </form>
+    </div>
+</div>
