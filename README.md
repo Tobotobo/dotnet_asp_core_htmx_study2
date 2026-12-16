@@ -142,4 +142,77 @@ dotnet run
 
 ![alt text](docs/images/2026-12-16T08-02-21-791Z.png)
 
+### デクリメントを追加
+
+Pages/Index.cshtml
+```html
+@page
+@model MyApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "Counter";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h1 class="card-title">Counter</h1>
+    </div>
+
+    <div class="card-body">
+        <form id="counter"
+              hx-target:inherited="#counter"
+              hx-select:inherited="#counter"
+              hx-swap:inherited="outerHTML">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="count" value="@Model.Count">
+
+            <p>Current count: @Model.Count</p>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    hx-post="?handler=Increment">
+                +1
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    hx-post="?handler=Decrement">
+                -1
+            </button>
+        </form>
+    </div>
+</div>
+```
+
+Pages/Index.cshtml.cs
+```cs
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace MyApp.Pages;
+
+public class IndexModel : PageModel
+{
+    [BindProperty]
+    public int Count { get; set; }
+
+    public void OnPostIncrement()
+    {
+        Count++;
+    }
+
+    public void OnPostDecrement()
+    {
+        Count--;
+    }
+}
+```
+
+実行
+```sh
+dotnet run
+```
+
+![alt text](docs/images/2026-12-16T08-07-42-345Z.png)
 

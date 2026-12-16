@@ -12,4 +12,9 @@ public class IndexModel : PageModel
     {
         Count++;
     }
+
+    public void OnPostDecrement()
+    {
+        Count--;
+    }
 }

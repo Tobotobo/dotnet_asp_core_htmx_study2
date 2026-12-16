@@ -11,10 +11,9 @@
 
     <div class="card-body">
         <form id="counter"
-              hx-post="?handler=Increment"
-              hx-target="this"
-              hx-select="#counter"
-              hx-swap="outerHTML">
+              hx-target:inherited="#counter"
+              hx-select:inherited="#counter"
+              hx-swap:inherited="outerHTML">
 
             @Html.AntiForgeryToken()
 
@@ -22,8 +21,16 @@
 
             <p>Current count: @Model.Count</p>
 
-            <button type="submit" class="btn btn-primary">
-                Click me
+            <button type="button"
+                    class="btn btn-primary"
+                    hx-post="?handler=Increment">
+                +1
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    hx-post="?handler=Decrement">
+                -1
             </button>
         </form>
     </div>
