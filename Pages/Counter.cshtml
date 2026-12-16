@@ -1,0 +1,33 @@
+@page
+@model MyApp.Pages.CounterModel
+@{
+    ViewData["Title"] = "Counter";
+}
+
+<div class="card">
+    <div class="card-body">
+        <form id="counter"
+              hx-target:inherited="#counter"
+              hx-select:inherited="#counter"
+              hx-swap:inherited="outerHTML">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="count" value="@Model.Count">
+
+            <p>Current count: @Model.Count</p>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    hx-post="?handler=Increment">
+                +1
+            </button>
+
+            <button type="button"
+                    class="btn btn-secondary"
+                    hx-post="?handler=Decrement">
+                -1
+            </button>
+        </form>
+    </div>
+</div>

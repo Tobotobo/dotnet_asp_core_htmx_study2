@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace MyApp.Pages;
 
-public class IndexModel : PageModel
+public class CounterModel : PageModel
 {
     [BindProperty]
     public int Count { get; set; }

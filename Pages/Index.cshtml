@@ -1,37 +1,29 @@
 @page
-@model MyApp.Pages.IndexModel
 @{
-    ViewData["Title"] = "Counter";
+    ViewData["Title"] = "Home";
 }
 
 <div class="card">
     <div class="card-header">
-        <h1 class="card-title">Counter</h1>
+        <h3 class="card-title">
+            <i class="bi bi-lightning-charge me-2"></i>
+            Hello, htmx!
+        </h3>
     </div>
 
     <div class="card-body">
-        <form id="counter"
-              hx-target:inherited="#counter"
-              hx-select:inherited="#counter"
-              hx-swap:inherited="outerHTML">
+        <p class="text-body-secondary">
+            ボタンをクリックすると、サーバーからメッセージを取得します。
+        </p>
 
-            @Html.AntiForgeryToken()
+        <button type="button"
+                class="btn btn-primary"
+                hx-get="/hello"
+                hx-target="#result">
+            <i class="bi bi-arrow-repeat me-1"></i>
+            クリック
+        </button>
 
-            <input type="hidden" name="count" value="@Model.Count">
-
-            <p>Current count: @Model.Count</p>
-
-            <button type="button"
-                    class="btn btn-primary"
-                    hx-post="?handler=Increment">
-                +1
-            </button>
-
-            <button type="button"
-                    class="btn btn-secondary"
-                    hx-post="?handler=Decrement">
-                -1
-            </button>
-        </form>
+        <div id="result" class="mt-3"></div>
     </div>
 </div>
