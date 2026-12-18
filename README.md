@@ -1,18 +1,28 @@
 # dotnet_asp_core_htmx_study2
 
-※作成中
-
 ## 概要
 
 * ASP.NET Core (.NET 10) + Razor Pages (SSR) + htmx v4 + AdminLTE
+* 前回の構成に AdminLTE を導入して見た目をそれっぽくする
 * 前回: [dotnet_asp_core_htmx_study1](https://github.com/Tobotobo/dotnet_asp_core_htmx_study1)
 
 ### 参照
 
 AdminLTE  
 https://adminlte.io/  
+> 最高のオープンソース管理ダッシュボード＆コントロールパネルテーマ。Bootstrapをベースに構築されたAdminLTEは、レスポンシブで再利用可能、かつ一般的に使用される様々なコンポーネントを提供します。
 
 ## 詳細
+
+### 目次
+
+* [プロジェクト作成](#プロジェクト作成)
+* [htmx と AdminiLTE の導入](#htmx-と-adminilte-の導入)
+* [Razor Pages と 静的アセットを有効化](#razor-pages-と-静的アセットを有効化)
+* [共通レイアウトを追加](#共通レイアウトを追加)
+* [Index ページの追加](#index-ページの追加)
+* [Counter ページの追加](#counter-ページの追加)
+* [実行](#実行)
 
 ### プロジェクト作成
 
@@ -53,7 +63,6 @@ curl.exe -fL "$base/font/fonts/bootstrap-icons.woff" -o wwwroot/css/fonts/bootst
 curl.exe -fL "$base/LICENSE" -o wwwroot/css/bootstrap-icons.LICENSE.txt
 ```
 
-
 ### Razor Pages と 静的アセットを有効化
 
 Program.cs を変更
@@ -67,191 +76,37 @@ var app = builder.Build();
 app.MapStaticAssets();
 app.MapRazorPages();
 
+app.MapGet("/hello", () => Results.Content(
+    $"""
+    <div class="alert alert-success mb-0" role="alert">
+        <i class="bi bi-dice-5 me-2"></i>
+        Random number: {Random.Shared.Next(1, 101)}
+    </div>
+    """,
+    "text/html"));
+
 app.Run();
 ```
 
 ### 共通レイアウトを追加
-
-Pages/Shared/_Layout.cshtml を追加
-```html
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@ViewData["Title"]</title>
-    <link rel="stylesheet" href="/css/adminlte.min.css">
-    <script src="/js/htmx.min.js"></script>
-</head>
-<body class="bg-body-tertiary">
-    <main class="container py-4">
-        @RenderBody()
-    </main>
-</body>
-</html>
-```
-
-Pages/_ViewStart.cshtml を追加
-```html
-@{
-    Layout = "_Layout";
-}
-```
-
-### Index ページの追加
-
-Pages/Index.cshtml
-```html
-@page
-@model MyApp.Pages.IndexModel
-@{
-    ViewData["Title"] = "Counter";
-}
-
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">Counter</h1>
-    </div>
-
-    <div class="card-body">
-        <form id="counter"
-              hx-post="?handler=Increment"
-              hx-target="this"
-              hx-select="#counter"
-              hx-swap="outerHTML">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden" name="count" value="@Model.Count">
-
-            <p>Current count: @Model.Count</p>
-
-            <button type="submit" class="btn btn-primary">
-                Click me
-            </button>
-        </form>
-    </div>
-</div>
-```
-
-Pages/Index.cshtml.cs
-```cs
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-
-namespace MyApp.Pages;
-
-public class IndexModel : PageModel
-{
-    [BindProperty]
-    public int Count { get; set; }
-
-    public void OnPostIncrement()
-    {
-        Count++;
-    }
-}
-```
-
-### ここまでで一旦実行
-
-```sh
-dotnet run
-```
-
-![alt text](docs/images/2026-12-16T08-02-21-791Z.png)
-
-### デクリメントを追加
-
-Pages/Index.cshtml
-```html
-@page
-@model MyApp.Pages.IndexModel
-@{
-    ViewData["Title"] = "Counter";
-}
-
-<div class="card">
-    <div class="card-header">
-        <h1 class="card-title">Counter</h1>
-    </div>
-
-    <div class="card-body">
-        <form id="counter"
-              hx-target:inherited="#counter"
-              hx-select:inherited="#counter"
-              hx-swap:inherited="outerHTML">
-
-            @Html.AntiForgeryToken()
-
-            <input type="hidden" name="count" value="@Model.Count">
-
-            <p>Current count: @Model.Count</p>
-
-            <button type="button"
-                    class="btn btn-primary"
-                    hx-post="?handler=Increment">
-                +1
-            </button>
-
-            <button type="button"
-                    class="btn btn-secondary"
-                    hx-post="?handler=Decrement">
-                -1
-            </button>
-        </form>
-    </div>
-</div>
-```
-
-Pages/Index.cshtml.cs
-```cs
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-
-namespace MyApp.Pages;
-
-public class IndexModel : PageModel
-{
-    [BindProperty]
-    public int Count { get; set; }
-
-    public void OnPostIncrement()
-    {
-        Count++;
-    }
-
-    public void OnPostDecrement()
-    {
-        Count--;
-    }
-}
-```
-
-実行
-```sh
-dotnet run
-```
-
-![alt text](docs/images/2026-12-16T08-07-42-345Z.png)
-
-### AdminLTE のレイアウト構成を適用
 
 AdminLTE 4 - Docs - Layout Blueprint  
 https://adminlte.io/themes/v4/docs/layout-blueprint.html  
 
 ![alt text](docs/images/2026-12-16T08-12-21-276Z.png)
 
-Pages/_Layout.cshtml
+Pages/Shared/_Layout.cshtml を追加
 ```html
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="ja" data-bs-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@ViewData["Title"]</title>
     <link rel="stylesheet" href="/css/adminlte.min.css">
+    <link rel="stylesheet" href="/css/bootstrap-icons.min.css">
     <script src="/js/htmx.min.js"></script>
+    <script src="/js/adminlte.min.js" defer></script>
 </head>
 
 <body class="layout-fixed sidebar-expand-lg bg-body-tertiary">
@@ -261,6 +116,14 @@ Pages/_Layout.cshtml
         <nav class="app-header navbar navbar-expand bg-body">
             <div class="container-fluid">
                 <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <button type="button"
+                                class="nav-link"
+                                data-lte-toggle="sidebar"
+                                aria-label="サイドバーの開閉">
+                            <i class="bi bi-list" aria-hidden="true"></i>
+                        </button>
+                    </li>
                     <li class="nav-item">
                         <a href="/" class="nav-link">Home</a>
                     </li>
@@ -282,7 +145,7 @@ Pages/_Layout.cshtml
                 <nav class="mt-2" aria-label="Main navigation">
                     <ul class="nav sidebar-menu flex-column">
                         <li class="nav-item">
-                            <a href="/" class="nav-link">
+                            <a href="/counter" class="nav-link">
                                 <p>Counter</p>
                             </a>
                         </li>
@@ -322,11 +185,54 @@ Pages/_Layout.cshtml
 </html>
 ```
 
-Pages/Index.cshtml  
-※ページタイトルは共通レイアウト側で表示するため削除
+Pages/_ViewStart.cshtml を追加
+```html
+@{
+    Layout = "_Layout";
+}
+```
+
+### Index ページの追加
+
+Pages/Index.cshtml
 ```html
 @page
-@model MyApp.Pages.IndexModel
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="bi bi-lightning-charge me-2"></i>
+            Hello, htmx!
+        </h3>
+    </div>
+
+    <div class="card-body">
+        <p class="text-body-secondary">
+            ボタンをクリックすると、サーバーからメッセージを取得します。
+        </p>
+
+        <button type="button"
+                class="btn btn-primary"
+                hx-get="/hello"
+                hx-target="#result">
+            <i class="bi bi-arrow-repeat me-1"></i>
+            クリック
+        </button>
+
+        <div id="result" class="mt-3"></div>
+    </div>
+</div>
+```
+
+### Counter ページの追加
+
+Pages/Counter.cshtml  
+```html
+@page
+@model MyApp.Pages.CounterModel
 @{
     ViewData["Title"] = "Counter";
 }
@@ -359,3 +265,41 @@ Pages/Index.cshtml
     </div>
 </div>
 ```
+
+Pages/Counter.cshtml.cs
+```cs
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+
+namespace MyApp.Pages;
+
+public class CounterModel : PageModel
+{
+    [BindProperty]
+    public int Count { get; set; }
+
+    public void OnPostIncrement()
+    {
+        Count++;
+    }
+
+    public void OnPostDecrement()
+    {
+        Count--;
+    }
+}
+```
+
+### 実行
+
+```sh
+dotnet run
+```
+
+![alt text](docs/images/2026-12-18T07-06-51-783Z.png)
+
+![alt text](docs/images/2026-12-18T07-07-00-593Z.png)
+
+![alt text](docs/images/2026-12-18T07-07-10-091Z.png)
+
+![alt text](docs/images/2026-12-18T07-07-19-307Z.png)
